@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>朵莉姆：枯萎之夜</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game">
+  <canvas id="cv" width="480" height="270"></canvas>
+  <div id="box" hidden><div id="name"></div><div id="text"></div><div id="next">▼</div></div>
+  <div id="choices"></div>
+  <div id="ask" hidden><div id="askq"></div><input id="askin" maxlength="8" autocomplete="off" spellcheck="false"><button id="askok">確定</button></div>
+  <div id="big"><div id="bigt"></div><div id="bigs"></div></div>
+  <div id="clock" hidden></div>
+  <div id="cur"></div>
+  <div id="start">
+    <div id="st-title">朵莉姆：枯萎之夜</div>
+    <div id="st-sub">一部關於惡夢的短篇恐怖視覺小說</div>
+    <button id="st-go">開始</button>
+    <button id="st-cont" hidden>繼續</button>
+    <div id="st-note">建議戴耳機、關燈。含有驚嚇畫面與閃爍。</div>
+  </div>
+</div>
+<script src="engine.js"></script>
+<script src="story.js"></script>
+</body>
+</html>
