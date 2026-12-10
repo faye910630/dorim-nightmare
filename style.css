@@ -33,8 +33,8 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 
 #big { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: opacity 1s; }
 #big.on { opacity: 1; }
-#bigt { font-size: 2em; letter-spacing: .1em; }
-#bigs { margin-top: .8em; color: #9b90ae; }
+#bigt { font-size: 2em; letter-spacing: .1em; text-shadow: 0 0 .3em #000, 0 0 .6em #000; }
+#bigs { margin-top: .8em; color: #9b90ae; text-shadow: 0 0 .3em #000, 0 0 .5em #000; }
 
 #clock { position: absolute; right: 1.2%; bottom: 1%; font-size: .75em; color: #b8b0cc; }
 #cur { position: absolute; width: .9em; height: 1.3em; left: -10em; top: -10em; pointer-events: none; display: none; z-index: 50;

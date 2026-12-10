@@ -19,7 +19,7 @@ async function main(cp) {
   let i = Math.max(0, CHAPTERS.findIndex(c => c[0] === cp));
   for (; i < CHAPTERS.length; i++) {
     checkpoint(CHAPTERS[i][0]);
-    S.black = 1; S.red = 0; S.spr = {}; dark(0); clock(false); heartbeat(0);
+    S.black = 1; S.red = 0; S.spr = {}; dark(0); clock(false); heartbeat(0); lurk(0);
     await CHAPTERS[i][1]();
   }
 }
@@ -308,6 +308,7 @@ async function corridor() {
     await sleep(0.25);
     loop++;
     pollute(loop >= 3 ? 3 : 2);
+    lurk(Math.min(0.4, loop * 0.1));   // 每繞一圈，她的臉就更清楚一點
     bg('bg_corridor' + loop);
     S.black = 0;
     if (loop === 2) {
@@ -387,7 +388,14 @@ async function chapterEnd1() {
   await nar('……是枯掉的味道。');
   sfx('nm_whisper', 0.6);
   await say(D, '……{name}。');
+  lurk(0.6);
   await say(D, '你為什麼，不叫醒我？', { speed: 0.6 });
+  await say(D, '你為什麼，不叫醒我？', { speed: 0.4, cls: 'dim' });
+  await say(D, '你為什麼你為什麼你為什麼你為什麼', { speed: 2.5, cls: 'red shake', auto: 0.6 });
+  lurk(0);
+  await scare({ p: 4, silence: 0.3 });
+  lurk(0.35);
+  await nar('……她還在看你。');
   hideBox();
 }
 
@@ -537,6 +545,12 @@ async function garden() {
   title(fill('{name}　之墓'));
   await say(D, '「{name}」。', { cls: 'red shake' });
   await nar('日期，是今天。');
+  lurk(0.3);
+  await nar('你往墓碑靠近一步。');
+  await nar('墓碑上的字，慢慢變成——');
+  lurk(0);
+  await scare({ p: 5, silence: 0.5 });
+  await nar('……你的臉。', { cls: 'red' });
   await nar('墓碑底下，傳來水聲。');
   await say(D, '……浴室。');
   await say(D, '我家的浴室，在花園的另一邊。');
@@ -940,6 +954,7 @@ async function endSwap() {
   await say(D, '現在，我才是{name}了。');
   await say(D, '換你在裡面了。', { cls: 'red' });
   title('朵莉姆');
+  lurk(0.55);
   await say(D, '晚安。');
   hideBox();
   setTimeout(() => { curAuto = null; fakeCursor(false); }, 9000);
@@ -968,8 +983,9 @@ async function endMerge() {
   await sleep(1);
   await crash();
   await scare({ p: 0, silence: 0.2 });
-  S.black = 1;
+  S.black = 1; lurk(0.8);
   await nar('晚安。');
+  await nar('晚安。晚安。晚安。晚安。', { cls: 'red' });
   hideBox();
 }
 

@@ -24,6 +24,7 @@ const S = {
   bg: null, spr: {},
   dark: 0, light: { x: 240, y: 150, r: 120 },
   black: 1, shake: 0, glitch: 0, noise: 0, red: 0, face: 0, faceScale: 1,
+  lurk: 0, lurkA: 0, flash: 0, creep: 0, idleT: performance.now(),   // 一直在的臉
   p: 0,              // 汙染度 0～100
   name: '你', flags: {}, leftTab: 0,
 };
@@ -109,8 +110,48 @@ function frame() {
     g.globalAlpha = 1;
   }
   if (S.black > 0) { g.fillStyle = `rgba(0,0,0,${S.black})`; g.fillRect(-10, -10, W + 20, H + 20); }
+  drawLurk();   // 連全黑的時候也在
   requestAnimationFrame(frame);
 }
+
+// ───────────────────────── 一直在的臉：壓在文字底下、雜訊底下，看著你
+// S.lurk 是想要的濃度；沒有動作太久，她會自己靠過來（S.creep）；汙染越深越常一閃而過（S.flash）
+function drawLurk() {
+  const now = performance.now();
+  if (started && !S.ending) {
+    const idle = (now - S.idleT) / 1000;
+    S.creep = idle > 14 ? Math.min(0.65, (idle - 14) / 16) : 0;
+    if (S.p > 15 && !S.flash && Math.random() < S.p / 90000) S.flash = now + 50 + Math.random() * 60;
+  }
+  const want = Math.max(S.lurk, S.creep);
+  S.lurkA += (want - S.lurkA) * (want > S.lurkA ? 0.02 : 0.08);
+  let a = S.lurkA;
+  if (S.flash) { if (now < S.flash) a = Math.max(a, 0.6); else S.flash = 0; }
+  if (a < 0.01) return;
+  const im = IMG.scare_face;
+  if (!im || !im.width) return;
+  const breathe = 1 + Math.sin(now / 1400) * 0.025 + S.creep * 0.2;
+  const k = H * 0.95 / im.height * breathe, w = im.width * k, h = im.height * k;
+  // 偶爾整張臉跳一下、或往旁邊錯位
+  const jx = (Math.random() < 0.04 ? (Math.random() * 2 - 1) * 10 : (Math.random() * 2 - 1) * 1.5);
+  const jy = (Math.random() < 0.04 ? (Math.random() * 2 - 1) * 6 : 0);
+  g.globalAlpha = Math.min(1, a * (Math.random() < 0.05 ? 0.5 : 1));
+  g.imageSmoothingEnabled = false;
+  g.drawImage(im, Math.round((W - w) / 2 + jx), Math.round((H - h) / 2 + jy - 18), w, h);
+  g.globalAlpha = 1;
+  for (let i = 0; i < 260 * a; i++) {
+    const v = Math.random() < 0.5 ? 0 : 190;
+    g.fillStyle = `rgba(${v},${v},${v + 15},${0.3 + Math.random() * 0.3})`;
+    g.fillRect((Math.random() * W) | 0, (Math.random() * H) | 0, 1, 1);
+  }
+}
+function lurk(a = 0.55) { S.lurk = a; }
+function poke() {   // 玩家一動，靠過來的她就退回黑暗裡（但會晃一下）
+  if (S.creep > 0.25) { S.glitch = 0.7; sfx('nm_glitch', 0.4); setTimeout(() => { S.glitch = 0; }, 160); }
+  S.idleT = performance.now(); S.creep = 0;
+  if (S.lurk < S.lurkA) S.lurkA = Math.max(S.lurk, S.lurkA * 0.3);
+}
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, poke, true));
 
 // ───────────────────────── 小工具
 let SPEED = 1;   // 測試用快轉
@@ -374,11 +415,13 @@ async function big(t, s = '', hold = 2.5) {
   $('#bigt').textContent = fill(t);
   $('#bigs').textContent = fill(s);
   $('#big').classList.add('on');
+  const was = S.lurk; S.lurk = Math.max(was, 0.5);
   await sleep(1 + hold);
   $('#big').classList.remove('on');
+  S.lurk = was;
   await sleep(1);
 }
-function bigStay(t, s) { hideBox(); $('#bigt').textContent = fill(t); $('#bigs').textContent = fill(s); $('#big').classList.add('on'); }
+function bigStay(t, s) { hideBox(); S.lurk = 0.6; S.ending = 1; $('#bigt').textContent = fill(t); $('#bigs').textContent = fill(s); $('#big').classList.add('on'); }
 
 // 桌面上的時鐘（真的時間）
 let clockTimer = null;
@@ -422,6 +465,7 @@ async function scare(o = {}) {
   const t0 = performance.now();
   while (performance.now() - t0 < 1000 / SPEED) { S.faceScale = 1 + (performance.now() - t0) / 4000; await sleep(0.016); }
   S.face = 0; S.glitch = 0; S.shake = 0;
+  S.lurkA = 0.7;                    // 臉不會馬上消失，會慢慢沉回黑暗裡
   await sleep(0.8);
   bgmVol(v || 0.45);
   pollute(o.p ?? 10);
@@ -460,7 +504,7 @@ function clearCheckpoint() { delete save.cp; store(); }
 document.addEventListener('visibilitychange', () => {
   if (!started) return;
   if (document.hidden) { S._title = document.title; document.title = S.p > 30 ? `${S.name}，回來。` : '……回來。'; }
-  else { S.leftTab++; if (S._title) document.title = S._title; }
+  else { S.leftTab++; if (S._title) document.title = S._title; S.lurkA = 0.85; S.idleT = performance.now(); sfx('nm_whisper', 0.5); }
 });
 
 let started = false;
